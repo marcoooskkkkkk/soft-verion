@@ -1,0 +1,901 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Swan Garden Valentine</title>
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+            font-family: 'Georgia', serif;
+        }
+        
+        body {
+            overflow: hidden;
+            background: linear-gradient(135deg, #ffd6e7 0%, #ffb6d9 100%);
+            color: #8a004f;
+            height: 100vh;
+        }
+        
+        #container {
+            position: relative;
+            width: 100%;
+            height: 100vh;
+        }
+        
+        #canvas-container {
+            position: absolute;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            z-index: 1;
+        }
+        
+        #content {
+            position: absolute;
+            top: 50%;
+            left: 50%;
+            transform: translate(-50%, -50%);
+            width: 90%;
+            max-width: 900px;
+            text-align: center;
+            z-index: 2;
+            pointer-events: none;
+        }
+        
+        h1 {
+            font-size: 3.8rem;
+            margin-bottom: 15px;
+            text-shadow: 0 3px 10px rgba(138, 0, 79, 0.2);
+            color: #9c0047;
+            opacity: 0;
+            animation: fadeIn 1.5s forwards 0.5s;
+            font-weight: bold;
+        }
+        
+        .swan-icon {
+            color: white;
+            font-size: 5rem;
+            margin: 20px 0;
+            text-shadow: 0 5px 15px rgba(138, 0, 79, 0.3);
+            opacity: 0;
+            animation: swanFloat 1.8s forwards 1s;
+        }
+        
+        .message-box {
+            background: linear-gradient(135deg, rgba(255, 255, 255, 0.95) 0%, rgba(255, 240, 245, 0.95) 100%);
+            border-radius: 25px;
+            padding: 40px;
+            margin: 30px auto;
+            max-width: 800px;
+            box-shadow: 0 15px 35px rgba(153, 0, 77, 0.15);
+            border: 2px solid rgba(255, 204, 229, 0.5);
+            opacity: 0;
+            animation: fadeIn 1.5s forwards 1.5s;
+        }
+        
+        .message-text {
+            font-size: 1.6rem;
+            line-height: 1.8;
+            color: #660033;
+            margin-bottom: 25px;
+        }
+        
+        .question {
+            font-size: 2.8rem;
+            color: #ff4081;
+            font-weight: 700;
+            margin: 40px 0;
+            text-shadow: 0 2px 5px rgba(255, 51, 153, 0.2);
+            opacity: 0;
+            animation: pulseQuestion 2s infinite 2.5s forwards;
+        }
+        
+        .buttons {
+            display: flex;
+            justify-content: center;
+            gap: 40px;
+            margin-top: 30px;
+            pointer-events: all;
+            opacity: 0;
+            animation: fadeIn 1s forwards 2s;
+        }
+        
+        .btn {
+            padding: 20px 50px;
+            font-size: 1.8rem;
+            border: none;
+            border-radius: 60px;
+            cursor: pointer;
+            transition: all 0.4s ease;
+            font-weight: 600;
+            box-shadow: 0 10px 25px rgba(153, 0, 77, 0.3);
+            position: relative;
+            overflow: hidden;
+            z-index: 10;
+        }
+        
+        .btn:before {
+            content: '';
+            position: absolute;
+            top: 0;
+            left: -100%;
+            width: 100%;
+            height: 100%;
+            background: linear-gradient(90deg, transparent, rgba(255,255,255,0.3), transparent);
+            transition: 0.5s;
+        }
+        
+        .btn:hover:before {
+            left: 100%;
+        }
+        
+        .btn-yes {
+            background: linear-gradient(45deg, #ff4081, #ff66b3);
+            color: white;
+            border: 3px solid #ff99cc;
+        }
+        
+        .btn-no {
+            background: linear-gradient(45deg, #cc6699, #e6b3cc);
+            color: white;
+            border: 3px solid #f0d6e0;
+        }
+        
+        .btn:hover {
+            transform: translateY(-10px) scale(1.08);
+            box-shadow: 0 20px 40px rgba(153, 0, 77, 0.4);
+        }
+        
+        .btn:active {
+            transform: translateY(-5px);
+        }
+        
+        .btn-yes:hover {
+            background: linear-gradient(45deg, #ff0080, #ff4da6);
+        }
+        
+        .btn-no:hover {
+            background: linear-gradient(45deg, #b3598a, #d9a3c2);
+        }
+        
+        #message {
+            position: absolute;
+            bottom: 40px;
+            width: 100%;
+            text-align: center;
+            font-size: 1.8rem;
+            color: #ff3399;
+            opacity: 0;
+            transition: opacity 1s;
+            padding: 0 20px;
+            font-weight: 600;
+            z-index: 10;
+        }
+        
+        .hearts-container {
+            position: absolute;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            pointer-events: none;
+            z-index: 3;
+        }
+        
+        .heart {
+            position: absolute;
+            color: #ff79b0;
+            font-size: 24px;
+            opacity: 0;
+            pointer-events: none;
+            z-index: 3;
+        }
+        
+        .swan-float {
+            position: absolute;
+            width: 80px;
+            height: 40px;
+            background: white;
+            border-radius: 50% 50% 50% 50% / 60% 60% 40% 40%;
+            box-shadow: 0 5px 20px rgba(102, 0, 51, 0.2);
+            pointer-events: none;
+            z-index: 3;
+            opacity: 0;
+        }
+        
+        .swan-float:before {
+            content: '';
+            position: absolute;
+            top: 10px;
+            left: -25px;
+            width: 45px;
+            height: 25px;
+            background: #ffcce6;
+            border-radius: 50%;
+            transform: rotate(-30deg);
+        }
+        
+        .swan-float:after {
+            content: '';
+            position: absolute;
+            top: 20px;
+            left: -18px;
+            width: 15px;
+            height: 8px;
+            background: #ff66a3;
+            border-radius: 50%;
+        }
+        
+        .swan-neck {
+            position: absolute;
+            top: -30px;
+            left: 40px;
+            width: 12px;
+            height: 45px;
+            background: white;
+            border-radius: 6px;
+            transform: rotate(-20deg);
+        }
+        
+        .swan-head {
+            position: absolute;
+            top: -65px;
+            left: 45px;
+            width: 25px;
+            height: 25px;
+            background: white;
+            border-radius: 50%;
+        }
+        
+        .swan-beak {
+            position: absolute;
+            top: -60px;
+            left: 62px;
+            width: 18px;
+            height: 10px;
+            background: #ff9900;
+            border-radius: 50%;
+            transform: rotate(10deg);
+        }
+        
+        @keyframes fadeIn {
+            to { opacity: 1; }
+        }
+        
+        @keyframes swanFloat {
+            0% { 
+                opacity: 0; 
+                transform: scale(0) translateY(50px); 
+            }
+            60% { 
+                opacity: 1; 
+                transform: scale(1.1) translateY(-10px); 
+            }
+            80% { 
+                transform: scale(0.95) translateY(5px); 
+            }
+            100% { 
+                opacity: 1; 
+                transform: scale(1) translateY(0); 
+            }
+        }
+        
+        @keyframes pulseQuestion {
+            0% { opacity: 0; transform: scale(0.95); }
+            50% { opacity: 1; transform: scale(1.05); }
+            100% { opacity: 1; transform: scale(1); }
+        }
+        
+        @keyframes float {
+            0%, 100% { transform: translateY(0) rotate(0deg); }
+            50% { transform: translateY(-20px) rotate(5deg); }
+        }
+        
+        @keyframes swim {
+            0% { left: -100px; transform: rotate(0deg); }
+            50% { transform: rotate(5deg); }
+            100% { left: calc(100% + 100px); transform: rotate(0deg); }
+        }
+        
+        @keyframes heartRain {
+            0% { top: -50px; opacity: 0; }
+            10% { opacity: 1; }
+            90% { opacity: 1; }
+            100% { top: 100vh; opacity: 0; }
+        }
+        
+        @keyframes heartPulse {
+            0%, 100% { transform: scale(1); opacity: 0.7; }
+            50% { transform: scale(1.3); opacity: 1; }
+        }
+        
+        @media (max-width: 768px) {
+            h1 { font-size: 2.8rem; }
+            .question { font-size: 2rem; }
+            .message-text { font-size: 1.3rem; }
+            .btn { padding: 18px 40px; font-size: 1.5rem; }
+            .buttons { flex-direction: column; align-items: center; gap: 20px; }
+            .message-box { padding: 25px; }
+        }
+    </style>
+</head>
+<body>
+    <div id="container">
+        <canvas id="canvas-container"></canvas>
+        
+        <div id="content">
+            <h1>Swan Lake Valentine</h1>
+            <div class="swan-icon">🦢</div>
+            
+            <div class="message-box">
+                <p class="message-text">My dearest, as swans form bonds that last a lifetime, my heart has chosen you. In this garden of pink blossoms and graceful swans, every moment reflects the beauty I see in you.</p>
+                <p class="message-text">Your elegance reminds me of these majestic creatures, and my affection for you grows stronger with each passing day, like swans gliding across still waters in perfect harmony.</p>
+                
+                <div class="question">Will you be my Valentine?</div>
+                
+                <div class="buttons">
+                    <button class="btn btn-yes" id="yesBtn">Yeeeeeees! 💖</button>
+                    <button class="btn btn-no" id="noBtn">Let Me Think idk </button>
+                </div>
+            </div>
+        </div>
+        
+        <div id="message"></div>
+        <div class="hearts-container" id="heartsContainer"></div>
+    </div>
+
+    <script>
+        // Simple Canvas Animation for Swans and Hearts
+        const canvas = document.getElementById('canvas-container');
+        const ctx = canvas.getContext('2d');
+        
+        // Set canvas size
+        canvas.width = window.innerWidth;
+        canvas.height = window.innerHeight;
+        
+        // Arrays to store particles
+        let swans = [];
+        let hearts = [];
+        let flowers = [];
+        
+        // Initialize particles
+        function initParticles() {
+            // Create swans
+            for (let i = 0; i < 6; i++) {
+                swans.push({
+                    x: Math.random() * canvas.width,
+                    y: canvas.height * 0.7 + Math.random() * 100,
+                    size: 20 + Math.random() * 20,
+                    speedX: 0.5 + Math.random() * 0.5,
+                    speedY: Math.random() * 0.2 - 0.1,
+                    wingPhase: Math.random() * Math.PI * 2,
+                    color: '#FFFFFF',
+                    neckAngle: -0.5 + Math.random() * 0.2
+                });
+            }
+            
+            // Create hearts
+            for (let i = 0; i < 30; i++) {
+                hearts.push({
+                    x: Math.random() * canvas.width,
+                    y: Math.random() * canvas.height,
+                    size: 10 + Math.random() * 20,
+                    speedX: Math.random() * 0.5 - 0.25,
+                    speedY: Math.random() * 0.5 - 0.25,
+                    pulsePhase: Math.random() * Math.PI * 2,
+                    color: `hsl(${330 + Math.random() * 30}, 100%, ${70 + Math.random() * 20}%)`
+                });
+            }
+            
+            // Create flowers
+            for (let i = 0; i < 20; i++) {
+                flowers.push({
+                    x: Math.random() * canvas.width,
+                    y: canvas.height - 50 - Math.random() * 100,
+                    size: 15 + Math.random() * 20,
+                    petalCount: 5 + Math.floor(Math.random() * 3),
+                    rotation: Math.random() * Math.PI * 2,
+                    color: `hsl(${330 + Math.random() * 30}, ${70 + Math.random() * 20}%, ${70 + Math.random() * 20}%)`
+                });
+            }
+        }
+        
+        // Draw a swan
+        function drawSwan(swan) {
+            ctx.save();
+            ctx.translate(swan.x, swan.y);
+            
+            // Draw body
+            ctx.fillStyle = swan.color;
+            ctx.beginPath();
+            ctx.ellipse(0, 0, swan.size, swan.size * 0.6, 0, 0, Math.PI * 2);
+            ctx.fill();
+            
+            // Draw wing
+            ctx.fillStyle = swan.color;
+            ctx.beginPath();
+            const wingY = Math.sin(swan.wingPhase) * 5;
+            ctx.ellipse(0, wingY, swan.size * 1.2, swan.size * 0.4, 0, 0, Math.PI * 2);
+            ctx.fill();
+            
+            // Draw neck
+            ctx.save();
+            ctx.rotate(swan.neckAngle);
+            ctx.fillStyle = swan.color;
+            ctx.fillRect(0, -swan.size * 1.5, swan.size * 0.3, swan.size * 1.5);
+            
+            // Draw head
+            ctx.beginPath();
+            ctx.arc(swan.size * 0.15, -swan.size * 2, swan.size * 0.4, 0, Math.PI * 2);
+            ctx.fill();
+            
+            // Draw beak
+            ctx.fillStyle = '#FF9900';
+            ctx.beginPath();
+            ctx.ellipse(swan.size * 0.4, -swan.size * 2, swan.size * 0.2, swan.size * 0.1, 0, 0, Math.PI * 2);
+            ctx.fill();
+            
+            ctx.restore();
+            ctx.restore();
+        }
+        
+        // Draw a heart
+        function drawHeart(heart) {
+            const pulse = Math.sin(heart.pulsePhase) * 0.2 + 1;
+            const currentSize = heart.size * pulse;
+            
+            ctx.save();
+            ctx.translate(heart.x, heart.y);
+            ctx.scale(pulse, pulse);
+            
+            ctx.fillStyle = heart.color;
+            ctx.beginPath();
+            const topCurveHeight = currentSize * 0.3;
+            ctx.moveTo(0, topCurveHeight);
+            
+            // Top left curve
+            ctx.bezierCurveTo(
+                0, topCurveHeight / 2,
+                -currentSize / 2, topCurveHeight / 2,
+                -currentSize / 2, topCurveHeight
+            );
+            
+            // Left bottom curve
+            ctx.bezierCurveTo(
+                -currentSize / 2, currentSize * 0.6,
+                0, currentSize * 0.9,
+                0, currentSize
+            );
+            
+            // Right bottom curve
+            ctx.bezierCurveTo(
+                0, currentSize * 0.9,
+                currentSize / 2, currentSize * 0.6,
+                currentSize / 2, topCurveHeight
+            );
+            
+            // Top right curve
+            ctx.bezierCurveTo(
+                currentSize / 2, topCurveHeight / 2,
+                0, topCurveHeight / 2,
+                0, topCurveHeight
+            );
+            
+            ctx.fill();
+            ctx.restore();
+        }
+        
+        // Draw a flower
+        function drawFlower(flower) {
+            ctx.save();
+            ctx.translate(flower.x, flower.y);
+            ctx.rotate(flower.rotation);
+            
+            // Draw stem
+            ctx.fillStyle = '#33AA33';
+            ctx.fillRect(-flower.size * 0.05, 0, flower.size * 0.1, flower.size);
+            
+            // Draw petals
+            for (let i = 0; i < flower.petalCount; i++) {
+                const angle = (i / flower.petalCount) * Math.PI * 2;
+                const petalX = Math.cos(angle) * flower.size * 0.6;
+                const petalY = Math.sin(angle) * flower.size * 0.6;
+                
+                ctx.fillStyle = flower.color;
+                ctx.beginPath();
+                ctx.ellipse(petalX, petalY, flower.size * 0.3, flower.size * 0.15, angle, 0, Math.PI * 2);
+                ctx.fill();
+            }
+            
+            // Draw center
+            ctx.fillStyle = '#FFDD00';
+            ctx.beginPath();
+            ctx.arc(0, 0, flower.size * 0.2, 0, Math.PI * 2);
+            ctx.fill();
+            
+            ctx.restore();
+        }
+        
+        // Draw water
+        function drawWater() {
+            ctx.fillStyle = 'rgba(153, 221, 255, 0.3)';
+            ctx.fillRect(0, canvas.height * 0.7, canvas.width, canvas.height * 0.3);
+            
+            // Draw water waves
+            ctx.strokeStyle = 'rgba(102, 204, 255, 0.5)';
+            ctx.lineWidth = 2;
+            
+            for (let i = 0; i < 5; i++) {
+                ctx.beginPath();
+                const waveY = canvas.height * 0.7 + i * 10 + Math.sin(Date.now() * 0.001 + i) * 5;
+                ctx.moveTo(0, waveY);
+                
+                for (let x = 0; x < canvas.width; x += 20) {
+                    const y = waveY + Math.sin(x * 0.01 + Date.now() * 0.001 + i) * 3;
+                    ctx.lineTo(x, y);
+                }
+                
+                ctx.stroke();
+            }
+        }
+        
+        // Update particles
+        function updateParticles() {
+            // Update swans
+            swans.forEach(swan => {
+                swan.x += swan.speedX;
+                swan.y += swan.speedY;
+                swan.wingPhase += 0.05;
+                
+                // Wrap around screen
+                if (swan.x > canvas.width + 100) {
+                    swan.x = -100;
+                }
+                if (swan.x < -100) {
+                    swan.x = canvas.width + 100;
+                }
+                
+                // Keep swans in water area
+                if (swan.y < canvas.height * 0.65) swan.y = canvas.height * 0.65;
+                if (swan.y > canvas.height * 0.85) swan.y = canvas.height * 0.85;
+            });
+            
+            // Update hearts
+            hearts.forEach(heart => {
+                heart.x += heart.speedX;
+                heart.y += heart.speedY;
+                heart.pulsePhase += 0.05;
+                
+                // Wrap around screen
+                if (heart.x > canvas.width + 50) heart.x = -50;
+                if (heart.x < -50) heart.x = canvas.width + 50;
+                if (heart.y > canvas.height + 50) heart.y = -50;
+                if (heart.y < -50) heart.y = canvas.height + 50;
+            });
+        }
+        
+        // Draw everything
+        function draw() {
+            // Clear canvas with gradient
+            const gradient = ctx.createLinearGradient(0, 0, 0, canvas.height);
+            gradient.addColorStop(0, '#FFE6F2');
+            gradient.addColorStop(1, '#FFCCE6');
+            ctx.fillStyle = gradient;
+            ctx.fillRect(0, 0, canvas.width, canvas.height);
+            
+            // Draw water
+            drawWater();
+            
+            // Draw flowers
+            flowers.forEach(drawFlower);
+            
+            // Draw swans
+            swans.forEach(drawSwan);
+            
+            // Draw hearts
+            hearts.forEach(drawHeart);
+        }
+        
+        // Animation loop
+        function animate() {
+            updateParticles();
+            draw();
+            requestAnimationFrame(animate);
+        }
+        
+        // Handle window resize
+        window.addEventListener('resize', function() {
+            canvas.width = window.innerWidth;
+            canvas.height = window.innerHeight;
+            // Reinitialize particles for new size
+            swans = [];
+            hearts = [];
+            flowers = [];
+            initParticles();
+        });
+        
+        // Floating elements functions
+        function createFloatingHeart() {
+            const container = document.getElementById('heartsContainer');
+            const heart = document.createElement('div');
+            heart.classList.add('heart');
+            heart.innerHTML = '💖';
+            
+            const left = Math.random() * 100;
+            const size = Math.random() * 30 + 20;
+            const duration = Math.random() * 20 + 10;
+            const delay = Math.random() * 5;
+            const colorHue = Math.random() * 0.2 + 0.9;
+            const color = `hsl(${colorHue * 360}, 70%, 70%)`;
+            
+            heart.style.left = `${left}%`;
+            heart.style.fontSize = `${size}px`;
+            heart.style.color = color;
+            heart.style.top = `110%`;
+            heart.style.animation = `float ${duration}s ease-in-out ${delay}s infinite`;
+            heart.style.opacity = '0.8';
+            
+            container.appendChild(heart);
+            
+            setTimeout(() => {
+                heart.style.opacity = '0';
+                setTimeout(() => heart.remove(), 1000);
+            }, (duration + delay) * 1000);
+        }
+        
+        function createFloatingSwan() {
+            const container = document.getElementById('heartsContainer');
+            const swan = document.createElement('div');
+            swan.classList.add('swan-float');
+            
+            const top = Math.random() * 40 + 10;
+            const delay = Math.random() * 5;
+            const duration = Math.random() * 40 + 20;
+            const size = Math.random() * 0.8 + 0.7;
+            
+            swan.style.top = `${top}%`;
+            swan.style.left = `-100px`;
+            swan.style.transform = `scale(${size})`;
+            swan.style.opacity = '0.9';
+            swan.style.animation = `swim ${duration}s linear ${delay}s forwards`;
+            
+            const neck = document.createElement('div');
+            neck.classList.add('swan-neck');
+            swan.appendChild(neck);
+            
+            const head = document.createElement('div');
+            head.classList.add('swan-head');
+            swan.appendChild(head);
+            
+            const beak = document.createElement('div');
+            beak.classList.add('swan-beak');
+            swan.appendChild(beak);
+            
+            container.appendChild(swan);
+            
+            setTimeout(() => {
+                swan.style.opacity = '0';
+                setTimeout(() => swan.remove(), 1000);
+            }, (duration + delay) * 1000);
+        }
+        
+        function createHeartRain(count) {
+            const container = document.getElementById('heartsContainer');
+            
+            for (let i = 0; i < count; i++) {
+                setTimeout(() => {
+                    const heart = document.createElement('div');
+                    heart.classList.add('heart');
+                    heart.innerHTML = '💖';
+                    
+                    const left = Math.random() * 100;
+                    const size = Math.random() * 25 + 15;
+                    const duration = Math.random() * 3 + 2;
+                    const colorHue = Math.random() * 0.2 + 0.9;
+                    const color = `hsl(${colorHue * 360}, 80%, 70%)`;
+                    
+                    heart.style.left = `${left}%`;
+                    heart.style.fontSize = `${size}px`;
+                    heart.style.color = color;
+                    heart.style.top = `-50px`;
+                    heart.style.animation = `heartRain ${duration}s linear forwards`;
+                    
+                    container.appendChild(heart);
+                    
+                    setTimeout(() => heart.remove(), duration * 1000);
+                }, i * 50);
+            }
+        }
+        
+        function addSwansToCanvas(count) {
+            for (let i = 0; i < count; i++) {
+                setTimeout(() => {
+                    swans.push({
+                        x: Math.random() * canvas.width,
+                        y: canvas.height * 0.7 + Math.random() * 100,
+                        size: 20 + Math.random() * 20,
+                        speedX: 0.5 + Math.random() * 0.5,
+                        speedY: Math.random() * 0.2 - 0.1,
+                        wingPhase: Math.random() * Math.PI * 2,
+                        color: '#FFFFFF',
+                        neckAngle: -0.5 + Math.random() * 0.2
+                    });
+                }, i * 300);
+            }
+        }
+        
+        function addHeartsToCanvas(count) {
+            for (let i = 0; i < count; i++) {
+                setTimeout(() => {
+                    hearts.push({
+                        x: Math.random() * canvas.width,
+                        y: Math.random() * canvas.height,
+                        size: 10 + Math.random() * 20,
+                        speedX: Math.random() * 0.5 - 0.25,
+                        speedY: Math.random() * 0.5 - 0.25,
+                        pulsePhase: Math.random() * Math.PI * 2,
+                        color: `hsl(${330 + Math.random() * 30}, 100%, ${70 + Math.random() * 20}%)`
+                    });
+                }, i * 100);
+            }
+        }
+        
+        // Button event handlers
+        document.getElementById('yesBtn').addEventListener('click', function() {
+            const message = document.getElementById('message');
+            const question = document.querySelector('.question');
+            const buttons = document.querySelector('.buttons');
+            
+            message.innerHTML = "🎉 You've made me the happiest person! Our love will be as eternal as swans' bond! 🦢";
+            message.style.opacity = '1';
+            
+            question.innerHTML = "Yes! FINALY M SO IN LOVE WITH U BABYYYYY!💖";
+            question.style.animation = 'none';
+            setTimeout(() => {
+                question.style.animation = 'pulseQuestion 2s infinite';
+            }, 10);
+            
+            buttons.style.opacity = '0';
+            buttons.style.pointerEvents = 'none';
+            
+            // Celebration effects
+            createHeartRain(100);
+            for (let i = 0; i < 8; i++) {
+                setTimeout(() => createFloatingSwan(), i * 300);
+            }
+            
+            // Add more elements to canvas
+            addSwansToCanvas(5);
+            addHeartsToCanvas(30);
+            
+            // Create floating text
+            createFloatingText("YES!");
+            setTimeout(() => createFloatingText("FINALY!"), 500);
+            setTimeout(() => createFloatingText("AHSAAN VALENTINE EVER"), 1000);
+            
+            // Play sound
+            playHeartSound();
+        });
+        
+        document.getElementById('noBtn').addEventListener('mouseover', function() {
+            const btn = this;
+            const maxX = window.innerWidth - btn.offsetWidth - 60;
+            const maxY = window.innerHeight - btn.offsetHeight - 60;
+            
+            const randomX = 30 + Math.random() * maxX;
+            const randomY = 30 + Math.random() * maxY;
+            
+            btn.style.position = 'fixed';
+            btn.style.left = `${randomX}px`;
+            btn.style.top = `${randomY}px`;
+            
+            createFloatingSwan();
+            
+            const message = document.getElementById('message');
+            message.innerHTML = "walaaaaa🦢";
+            message.style.opacity = '1';
+            
+            setTimeout(() => {
+                message.style.opacity = '0';
+            }, 2000);
+        });
+        
+        document.getElementById('noBtn').addEventListener('click', function() {
+            const message = document.getElementById('message');
+            const question = document.querySelector('.question');
+            const buttons = document.querySelector('.buttons');
+            
+            message.innerHTML = "stoooooop💕";
+            message.style.opacity = '1';
+            
+            question.innerHTML = "say yeees ahad lbasla";
+            question.style.animation = 'none';
+            
+            buttons.style.opacity = '0';
+            buttons.style.pointerEvents = 'none';
+            
+            // Gentle effects
+            createHeartRain(30);
+            for (let i = 0; i < 3; i++) {
+                setTimeout(() => createFloatingSwan(), i * 1000);
+            }
+            
+            this.style.position = 'static';
+        });
+        
+        function createFloatingText(text) {
+            const container = document.getElementById('heartsContainer');
+            const textElement = document.createElement('div');
+            textElement.textContent = text;
+            textElement.style.position = 'absolute';
+            textElement.style.color = '#ff3399';
+            textElement.style.fontSize = '40px';
+            textElement.style.fontWeight = 'bold';
+            textElement.style.textShadow = '0 2px 10px rgba(255, 255, 255, 0.8)';
+            textElement.style.left = '50%';
+            textElement.style.top = '50%';
+            textElement.style.transform = 'translate(-50%, -50%)';
+            textElement.style.opacity = '0';
+            textElement.style.zIndex = '100';
+            textElement.style.pointerEvents = 'none';
+            
+            container.appendChild(textElement);
+            
+            setTimeout(() => {
+                textElement.style.transition = 'all 2s ease';
+                textElement.style.opacity = '1';
+                textElement.style.transform = 'translate(-50%, -150%) scale(1.5)';
+                
+                setTimeout(() => {
+                    textElement.style.opacity = '0';
+                    textElement.style.transform = 'translate(-50%, -300%) scale(2)';
+                    
+                    setTimeout(() => textElement.remove(), 2000);
+                }, 2000);
+            }, 100);
+        }
+        
+        function playHeartSound() {
+            // Create a simple beep sound
+            try {
+                const audioContext = new (window.AudioContext || window.webkitAudioContext)();
+                const oscillator = audioContext.createOscillator();
+                const gainNode = audioContext.createGain();
+                
+                oscillator.connect(gainNode);
+                gainNode.connect(audioContext.destination);
+                
+                oscillator.frequency.value = 523.25; // C5
+                oscillator.type = 'sine';
+                
+                gainNode.gain.setValueAtTime(0.3, audioContext.currentTime);
+                gainNode.gain.exponentialRampToValueAtTime(0.01, audioContext.currentTime + 1);
+                
+                oscillator.start(audioContext.currentTime);
+                oscillator.stop(audioContext.currentTime + 1);
+            } catch (e) {
+                console.log("Audio not supported");
+            }
+        }
+        
+        // Initialize everything
+        window.addEventListener('load', function() {
+            initParticles();
+            animate();
+            
+            // Create initial floating elements
+            for (let i = 0; i < 15; i++) {
+                setTimeout(() => createFloatingHeart(), i * 500);
+            }
+            
+            for (let i = 0; i < 4; i++) {
+                setTimeout(() => createFloatingSwan(), i * 2000);
+            }
+        });
+    </script>
+</body>
+</html>
